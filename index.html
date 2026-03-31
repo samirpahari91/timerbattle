@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Timer Battle – Hidden Timer Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e2a3a 0%, #0f1a24 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 25px 20px 35px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.8rem;
+            margin: 0 0 10px 0;
+            color: #ffd966;
+            text-shadow: 3px 3px 0 #b45f1b;
+            letter-spacing: 2px;
+            word-break: keep-all;
+        }
+
+        .sub {
+            text-align: center;
+            color: #ddd;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(4px);
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            font-weight: bold;
+            color: #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            margin-top: 6px;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: none;
+            background: #fef9e8;
+            font-size: 1rem;
+            font-weight: 500;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            box-shadow: 0 0 0 3px #ffb347;
+            background: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #ffb347;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            color: #2d2b1f;
+            box-shadow: 0 4px 0 #a45817;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a45817;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .stop-btn {
+            background: #e24e42;
+            color: white;
+            box-shadow: 0 4px 0 #8b2c22;
+        }
+
+        .message {
+            background: #1e2a1f;
+            border-radius: 40px;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e6f7d4;
+            margin: 20px 0;
+            min-height: 70px;
+            word-break: break-word;
+        }
+
+        .leaderboard {
+            background: #0a1118cc;
+            border-radius: 28px;
+            padding: 5px 0 15px;
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin: 10px 0 5px;
+            color: #ffd966;
+            cursor: pointer;  /* indicates it's clickable (teacher only) */
+            user-select: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #eee;
+            text-align: center;
+        }
+
+        th, td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #ffffff30;
+        }
+
+        th {
+            background: #1e3a4d;
+            font-weight: bold;
+        }
+
+        .footer-note {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>⚡ TIMER BATTLE ⚡</h1>
+    <div class="sub">Stop at exactly 10 seconds — but you can't see the clock!</div>
+
+    <div class="card">
+        <div class="input-group">
+            <label>
+                🧑‍🎤 Your Name (to compete):
+                <input type="text" id="playerName" placeholder="e.g., Alex, Maria" autocomplete="off">
+            </label>
+        </div>
+
+        <div class="button-group">
+            <button id="startBtn">▶ START GAME</button>
+            <button id="stopBtn" class="stop-btn" disabled>⏹️ STOP</button>
+        </div>
+
+        <div id="messageBox" class="message">
+            💡 Enter your name, then press START. The timer is hidden. Press STOP when you think 10 seconds have passed!
+        </div>
+    </div>
+
+    <div class="leaderboard">
+        <h3 id="leaderboardTitle">🏆 BEST ATTEMPTS (closest to 10 sec)</h3>
+        <table id="leaderboardTable">
+            <thead>
+                <tr><th>Rank</th><th>Name</th><th>⏱️ Difference (seconds)</th></tr>
+            </thead>
+            <tbody id="leaderboardBody">
+                <tr><td colspan="3">No attempts yet. Start the battle!</td></tr>
+            </tbody>
+        </table>
+        <div class="footer-note">
+            * Only your best attempt per name is shown.
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- CONFIGURATION ---
+    const TARGET_MS = 10000;      // 10 seconds fixed timer
+    const STORAGE_KEY = "timerBattleResults";
+    const TEACHER_PASSWORD = "teacher";   // teacher password (change if desired)
+
+    // --- DOM elements ---
+    const nameInput = document.getElementById('playerName');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const messageBox = document.getElementById('messageBox');
+    const leaderboardTitle = document.getElementById('leaderboardTitle');
+
+    // --- Game state ---
+    let gameActive = false;        // true when timer is running
+    let startTimestamp = null;     // performance.now() value at start
+    let timerTimeout = null;       // to auto-reset after target time (optional, just for safety)
+
+    // --- Teacher clear: triple-click detection ---
+    let clickCount = 0;
+    let clickTimer = null;
+
+    function resetClickCount() {
+        clickCount = 0;
+        if (clickTimer) clearTimeout(clickTimer);
+        clickTimer = null;
+    }
+
+    leaderboardTitle.addEventListener('click', () => {
+        clickCount++;
+        if (clickTimer) clearTimeout(clickTimer);
+        clickTimer = setTimeout(resetClickCount, 1000); // 1 second window
+
+        if (clickCount === 3) {
+            resetClickCount();
+            // prompt for password
+            const pwd = prompt("Teacher clearance required. Enter password:");
+            if (pwd === TEACHER_PASSWORD) {
+                if (confirm("⚠️ This will erase ALL student results. Proceed?")) {
+                    clearLeaderboard();
+                }
+            } else if (pwd !== null) {
+                alert("Incorrect password. Leaderboard not cleared.");
+            }
+        }
+    });
+
+    // --- Leaderboard storage (best attempt per name) ---
+    // Structure: { "Name": { diffSeconds: number, timestamp: number } }
+    let leaderboard = {};
+
+    // Load leaderboard from localStorage
+    function loadLeaderboard() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                leaderboard = JSON.parse(stored);
+            } catch(e) { console.warn(e); leaderboard = {}; }
+        } else {
+            leaderboard = {};
+        }
+        renderLeaderboard();
+    }
+
+    // Save leaderboard to localStorage and re-render
+    function saveLeaderboard() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
+        renderLeaderboard();
+    }
+
+    // Update leaderboard with a new attempt (keep best = smallest absolute diff)
+    function updateLeaderboard(playerName, diffAbsSeconds) {
+        if (!playerName) return;
+        const currentBest = leaderboard[playerName];
+        if (!currentBest || diffAbsSeconds < currentBest.diffSeconds) {
+            leaderboard[playerName] = {
+                diffSeconds: diffAbsSeconds,
+                timestamp: Date.now()
+            };
+            saveLeaderboard();
+            // Show special message if new best
+            if (currentBest && diffAbsSeconds < currentBest.diffSeconds) {
+                messageBox.innerHTML = `🎉 New personal best, ${playerName}! You were off by ${diffAbsSeconds.toFixed(3)} seconds. 🎉`;
+            }
+        } else {
+            // just inform but leaderboard unchanged
+            messageBox.innerHTML = `${playerName}, you were off by ${diffAbsSeconds.toFixed(3)} seconds. Your best is ${currentBest.diffSeconds.toFixed(3)} sec.`;
+        }
+    }
+
+    // Render sorted leaderboard (ascending by diff)
+    function renderLeaderboard() {
+        const tbody = document.getElementById('leaderboardBody');
+        if (!tbody) return;
+
+        const entries = Object.entries(leaderboard).map(([name, data]) => ({
+            name,
+            diff: data.diffSeconds
+        }));
+        entries.sort((a, b) => a.diff - b.diff);
+
+        if (entries.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">✨ No attempts yet. Start the battle! ✨</td></tr>';
+            return;
+        }
+
+        let html = '';
+        entries.forEach((entry, idx) => {
+            const rank = idx + 1;
+            const formattedDiff = entry.diff.toFixed(3);
+            html += `
+                <tr>
+                    <td>${rank}</td>
+                    <td>${escapeHtml(entry.name)}</td>
+                    <td>${formattedDiff} sec</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    // Simple escape to avoid XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // End game: compute difference, show result, update leaderboard, clean up
+    function endGame(forced = false) {
+        if (!gameActive) return;
+
+        const now = performance.now();
+        const elapsed = now - startTimestamp;
+        const diffMs = Math.abs(elapsed - TARGET_MS);
+        const diffSec = diffMs / 1000;
+
+        const playerName = nameInput.value.trim();
+        if (!playerName) {
+            messageBox.innerHTML = `⚠️ No name entered! Please enter a name before starting next time. (Time off: ${diffSec.toFixed(3)} sec)`;
+        } else {
+            updateLeaderboard(playerName, diffSec);
+        }
+
+        // show exact difference (non‑persistent message)
+        if (!playerName) {
+            // already handled
+        } else {
+            if (!messageBox.innerHTML.includes("personal best")) {
+                messageBox.innerHTML = `⏱️ ${playerName}, you stopped at ${elapsed/1000} seconds → difference = ${diffSec.toFixed(3)} sec.`;
+            }
+        }
+
+        // Reset game state
+        gameActive = false;
+        startTimestamp = null;
+        if (timerTimeout) {
+            clearTimeout(timerTimeout);
+            timerTimeout = null;
+        }
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+    }
+
+    // Start the hidden timer
+    function startGame() {
+        const playerName = nameInput.value.trim();
+        if (!playerName) {
+            messageBox.innerHTML = "⚠️ Please enter your name before starting the battle! ⚠️";
+            return;
+        }
+
+        // Prevent overlapping games
+        if (gameActive) {
+            messageBox.innerHTML = "Game already active! Press STOP when you think time's up.";
+            return;
+        }
+
+        // Reset message with starting info
+        messageBox.innerHTML = `🔊 ${playerName}, the battle timer is running! Click STOP when you feel exactly 10 seconds have passed. (Timer hidden)`;
+
+        // Record start
+        startTimestamp = performance.now();
+        gameActive = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+
+        // Safety: auto-end after 30 seconds to avoid stuck state (optional)
+        if (timerTimeout) clearTimeout(timerTimeout);
+        timerTimeout = setTimeout(() => {
+            if (gameActive) {
+                messageBox.innerHTML = "⏰ Maximum time exceeded (30s). Game reset. Try again!";
+                gameActive = false;
+                startTimestamp = null;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                timerTimeout = null;
+            }
+        }, 30000);
+    }
+
+    // Stop button handler
+    function stopGame() {
+        if (!gameActive) {
+            messageBox.innerHTML = "❓ No active game. Press START first!";
+            return;
+        }
+        endGame();
+    }
+
+    // Clear all leaderboard data (teacher only)
+    function clearLeaderboard() {
+        leaderboard = {};
+        saveLeaderboard();
+        messageBox.innerHTML = "🧹 Leaderboard cleared! New round can begin. Enter a name and press START.";
+        // also reset any active game
+        if (gameActive) {
+            gameActive = false;
+            if (timerTimeout) clearTimeout(timerTimeout);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startTimestamp = null;
+        }
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startGame);
+    stopBtn.addEventListener('click', stopGame);
+
+    // Initialize
+    window.addEventListener('load', () => {
+        loadLeaderboard();
+        stopBtn.disabled = true;
+        nameInput.focus();
+    });
+</script>
+</body>
+</html>
